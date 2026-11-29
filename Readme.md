@@ -11,6 +11,7 @@ Projeto Cliente-Servidor (TCP/UDP)
 <b>Professor:</b> Kelvin Lopes Dias
  
 </div>
+
 ---
  
 Jogo da velha para dois jogadores pela rede, feito em Python usando apenas as bibliotecas padrão `socket` e `threading`. O projeto combina **TCP** e **UDP** e conta com um **servidor de nomes** central, de modo que o cliente nunca precisa conhecer de antemão o endereço das salas.
