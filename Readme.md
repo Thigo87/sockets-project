@@ -208,7 +208,7 @@ Projeto desenvolvido para a disciplina **CIN154 – Redes de Computadores**, do 
 | Integrante | Parte principal |
 |---|---|
 | Igor Vasconcelos | Parte TCP (entrada na sala, tabuleiro e resultado) |
-| Thiago Clemente | Parte UDP (jogadas) e servidor de nomes |
+| Thiago Clemente | Parte UDP (jogadas e tabuleiro) e servidor de nomes |
  
 A integração das duas partes numa única versão e o Makefile foram feitos em conjunto ao final do projeto.
  
