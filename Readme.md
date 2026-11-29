@@ -165,7 +165,7 @@ Para a captura, um script de demonstração subiu o servidor de nomes e o servid
 - **Separar TCP e UDP.** Cada protocolo é usado onde faz mais sentido. O que muda o estado do jogo e não pode se perder nem chegar fora de ordem (entrar na sala, tabuleiro, fim de jogo) vai por TCP. O que é curto, frequente e cabe numa pergunta e numa resposta (consultas ao servidor de nomes e jogadas) vai por UDP.
 - **Compensar a falta de garantias do UDP.** No cliente, a consulta ao servidor de nomes tem timeout de 2 s; se não vier resposta, o cliente avisa e volta ao menu. Cada jogada leva um número de sequência, e o servidor ignora jogada com número repetido ou menor. A confirmação da jogada é o `TABULEIRO` ou o `INVALIDA` que chega pelo TCP.
 - **Separar mensagens no TCP.** O TCP entrega um fluxo de bytes, então um `recv` pode trazer meia mensagem ou duas juntas. Por isso toda mensagem TCP termina em `\n`, e a função `recebe_linha` junta os pedaços num buffer até ter uma linha completa.
-- **Threads.** Cada sala tem uma thread que aceita conexões, uma que escuta o UDP e uma por jogador; o cliente usa uma thread para receber pelo TCP e outra para ler o teclado e mandar as jogadas. Assim ninguém fica bloqueado esperando o outro. Um `Lock` por sala evita que duas threads escrevam ao mesmo tempo no mesmo socket.
+- **Threads.** O servidor de nomes atende cada pedido numa thread separada. Cada sala tem uma thread que aceita conexões, uma que escuta o UDP e uma por jogador; o cliente usa uma thread para receber pelo TCP e outra para ler o teclado e mandar as jogadas. Assim ninguém fica bloqueado esperando o outro. Um `Lock` por sala evita que duas threads escrevam ao mesmo tempo no mesmo socket.
 ## 7. Implementação
  
 ### `core/protocolo.py`
@@ -184,7 +184,7 @@ Socket UDP na porta 10000. A função `connection()` recebe um pedido `nome ; op
 - **Opção 2 (encontrar):** responde o `ip:porta` da sala ou `This room doesn't exists!:0`.
 - **Opção 3 (listar):** responde os nomes das salas separados por ` : `.
 - **Opção 4 (apagar):** remove a sala do arquivo e confirma.
-Os erros vêm com porta 0 (`texto:0`), que o cliente reconhece. Depois de responder, o socket é fechado e reaberto para o próximo pedido, que é atendido um de cada vez.
+Os erros vêm com porta 0 (`texto:0`), que o cliente reconhece. O socket fica aberto o tempo todo: o laço principal só recebe os pedidos, e cada um é atendido por uma thread própria. Um `Lock` garante que só uma thread por vez lê e altera o `rooms.json`, para duas criações ao mesmo tempo não pegarem a mesma porta nem criarem a mesma sala duas vezes.
  
 ### `server/servidor.py` – servidor de jogo
 A thread `update_rooms` lê o `rooms.json` a cada 0,1 s. Para cada sala nova chama `abre_sala`; para cada sala que sumiu do arquivo (apagada no servidor de nomes) chama `fecha_sala`.
